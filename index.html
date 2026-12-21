@@ -140,8 +140,8 @@ function shell(active, body) {
     $("#app").innerHTML = `<div class=layout><aside><div class=brand>Credit Hub</div>
       <a class="item ${active === "gallery" ? "" : "on"}" href="#/"><span class=ic>◎</span>My credits</a>
       <a class="item ${active === "gallery" ? "on" : ""}" href="#/gallery"><span class=ic>▦</span>My gallery</a>
-      <div class=foot>Signed in as ${esc(localStorage.hubName)}<br><a href="#" id=so class=muted>Sign out</a></div></aside><main>${body}</main></div>`;
-    $("#so").onclick = (e) => { e.preventDefault(); signOut(); };
+      <div class=foot><div class=live></div>Signed in as ${esc(localStorage.hubName)}<br><a href="#" id=so class=muted>Sign out</a></div></aside><main>${body}</main></div>`;
+    $("#so").onclick = (e) => { e.preventDefault(); signOut(); }; paintLive();
     return;
   }
   const items = editorsCache.map((x) => { const st = state(x);
@@ -156,11 +156,12 @@ function shell(active, body) {
       <a class="item ${active === "gallery" ? "on" : ""}" href="#/gallery"><span class=ic>▦</span>Gallery</a>
       <a class="item ${active === "projects" ? "on" : ""}" href="#/projects"><span class=ic>▤</span>Projects</a>
       <a class="item ${active === "accounts" ? "on" : ""}" href="#/accounts"><span class=ic>◇</span>Accounts</a>
-      <div class=foot>Credits left this week shown beside each editor · <i class="dot out"></i> out · <i class="dot low"></i> low<br>
+      <div class=foot><div class=live></div>Credits left this week shown beside each editor · <i class="dot out"></i> out · <i class="dot low"></i> low<br>
         <a href="#" id=so class=muted>Sign out</a></div>
     </aside><main>${body}</main></div>`;
   $("#eds").addEventListener("toggle", (e) => localStorage.edsOpen = e.target.open ? "1" : "0");
   $("#so").onclick = (e) => { e.preventDefault(); signOut(); };
+  paintLive();
 }
 
 async function overview() {
@@ -386,6 +387,32 @@ async function accounts() {
     await api(`accounts/${b.dataset.id}/${b.dataset.a}`, {}); accounts(); });
   document.querySelectorAll("form.rn").forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); await api(`accounts/${f.dataset.id}/rename`, { label: f.label.value }); toast("Renamed"); });
 }
+
+// Finished alerts: the page watches the hub itself, so nobody has to wait for Claude to say it's done.
+let seen = null, seenFor = "", running = 0;
+function paintLive() {
+  const el = $(".live"); if (!el) return;
+  const can = "Notification" in window, on = can && Notification.permission === "granted";
+  el.innerHTML = `${running ? `<b style="color:var(--lime)">${running} generating…</b><br>` : ""}${on ? "Finished alerts are on" : can && Notification.permission !== "denied" ? "<button id=na style='margin:4px 0 8px'>Alert me when done</button>" : ""}${on || running ? "<br>" : ""}`;
+  if ($("#na")) $("#na").onclick = async () => { await Notification.requestPermission(); paintLive(); };
+}
+async function watch() {
+  const pass = localStorage.hubPass; if (!pass) { seen = null; return; }
+  if (seenFor !== pass) { seen = null; seenFor = pass; }
+  let items; try { items = (await api("running")).items; } catch { return; }
+  if (localStorage.hubPass !== pass) return;
+  const done = seen ? items.filter((g) => g.status !== "pending" && seen.get(g.id) !== g.status) : [];
+  seen = new Map(items.map((g) => [g.id, g.status])); running = items.filter((g) => g.status === "pending").length; paintLive();
+  if (!done.length) return;
+  const g = done[0], msg = done.length > 1 ? `${done.length} generations finished` : `${g.status === "failed" ? "Didn't generate" : "Finished"}: ${g.video || g.kind || "generation"}${isEditor() ? "" : ` (${g.editor || "?"})`}`;
+  toast(msg);
+  if ("Notification" in window && Notification.permission === "granted") { try { const n = new Notification("Credit Hub", { body: msg, tag: "hub" + g.id }); n.onclick = () => { window.focus(); location.hash = `#/video/${g.video_id}`; n.close(); }; } catch { /* phones: the message on the page is enough */ } }
+  if (/^#\/gallery/.test(location.hash) && !$(".over") && scrollY < 200) route();
+}
+// Every 20 s while something is generating; otherwise once a minute, or every 3 minutes in a hidden tab.
+let looked = 0;
+setInterval(() => { if (Date.now() - looked >= (running ? 19000 : document.hidden ? 180000 : 60000)) { looked = Date.now(); watch(); } }, 20000);
+setTimeout(() => { looked = Date.now(); watch(); }, 1500);
 
 async function route() {
   if (!localStorage.hubPass) return login();
