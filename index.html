@@ -1,0 +1,405 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Credit Hub</title>
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{--bg:#030304;--panel:#0d0d10;--panel2:#141418;--line:#232329;--text:#f2f2f3;--muted:#8a8a93;--lime:#d1fe17;--pink:#ff8fb8}
+*{box-sizing:border-box}
+body{font:14px/1.45 Inter,-apple-system,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--text);
+     background-image:radial-gradient(900px 400px at 85% -10%,rgba(209,254,23,.07),transparent 60%)}
+a{color:var(--text);text-decoration:none} a:hover{color:var(--lime)}
+.layout{display:flex;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;width:248px;flex:none;padding:20px 12px;border-right:1px solid var(--line);
+      background:rgba(13,13,16,.7);display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+main{flex:1;min-width:0;max-width:1180px;padding:30px 34px 60px}
+.brand{font-weight:700;display:flex;align-items:center;gap:8px;padding:2px 10px 18px;font-size:15px}
+.brand:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--muted);font-weight:500;cursor:pointer;list-style:none}
+.item:hover{background:var(--panel2);color:var(--text)}
+.item.on{background:var(--lime);color:#030304}
+.ic{width:18px;text-align:center;font-size:13px}
+summary.item::-webkit-details-marker{display:none}
+.count{margin-left:auto;font-size:11px;background:var(--panel2);color:var(--muted);padding:1px 7px;border-radius:999px}
+.chev{transition:transform .15s;font-size:16px;line-height:1}
+details[open] .chev{transform:rotate(90deg)}
+.list{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 14px;padding-left:10px;border-left:1px solid var(--line)}
+.item.sub{padding:7px 10px;font-size:13px}
+.item.sub .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item.sub .amt{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.item.sub.on .amt{color:#030304}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.dot.out{background:var(--pink)}.dot.low{background:var(--lime)}.dot.ok{background:#3a3a42}
+.item.on .dot.low,.item.on .dot.ok{background:#030304}
+.foot{margin-top:auto;padding:14px 10px 0;font-size:11px;color:var(--muted);line-height:1.6}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:34px 0 12px}
+.sub{color:var(--muted);margin-bottom:22px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;color:var(--muted);font-size:13px}
+.card b{display:block;font-size:28px;font-weight:700;color:var(--text);letter-spacing:-.02em;margin:4px 0 2px}
+.card:first-child b{color:var(--lime)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0} tr:hover td{background:var(--panel2)}
+th{background:var(--panel2);font-weight:500;font-size:12px;color:var(--muted)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}
+td.prompt{max-width:460px;font-size:12px;color:var(--muted)}
+button{font:inherit;font-size:13px;font-weight:500;padding:6px 12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;cursor:pointer}
+button:hover{border-color:#3a3a42}
+button.primary{background:var(--lime);color:#030304;border-color:var(--lime);font-weight:600}
+input,select{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+input:focus{outline:none;border-color:var(--lime)}
+.muted{color:var(--muted)} .bad{color:var(--pink)}
+code{font-size:12px;background:var(--bg);border:1px solid var(--line);color:var(--muted);padding:3px 6px;border-radius:6px;word-break:break-all}
+.bar{height:6px;background:var(--panel2);border-radius:3px;min-width:90px;margin-top:6px}.bar i{display:block;height:6px;background:var(--lime);border-radius:3px}
+.flag-out,.flag-low{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.flag-out{background:rgba(255,143,184,.15);color:var(--pink)} .flag-low{background:rgba(209,254,23,.12);color:var(--lime)}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:18px 0 0;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gal{columns:5 210px;column-gap:14px;margin-top:18px}
+.tile{break-inside:avoid;margin:0 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;position:relative;display:block;width:100%;padding:0;text-align:left;font-weight:400}
+.tile:hover,.tile:focus-visible{border-color:var(--lime);outline:none}
+.tile img,.tile video{display:block;width:100%;background:var(--panel2)}
+.tile .ph{height:170px;display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--panel2);font-size:12px;padding:12px;text-align:center}
+.tile .kind{position:absolute;top:9px;left:9px;background:rgba(3,3,4,.72);border-radius:999px;padding:2px 9px;font-size:11px}
+.tile .meta{padding:10px 12px;font-size:12px;line-height:1.5}.tile .meta b{font-size:13px}
+.acct{display:inline-block;margin-top:5px;font-size:11px;color:var(--lime);background:rgba(209,254,23,.1);border-radius:999px;padding:1px 8px}
+.over{position:fixed;inset:0;background:rgba(3,3,4,.86);z-index:20;display:flex;align-items:center;justify-content:center;padding:26px}
+.over .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(1150px,100%);max-height:100%;overflow:hidden;display:grid;grid-template-columns:1.25fr 1fr}
+.over .big{background:#000;display:flex;align-items:center;justify-content:center;min-height:320px}
+.over .big img,.over .big video{max-width:100%;max-height:calc(100vh - 54px);display:block}
+.over .info{padding:22px;overflow:auto;max-height:calc(100vh - 54px)}
+.over dl{display:grid;grid-template-columns:100px 1fr;gap:7px 12px;font-size:13px;margin:16px 0}.over dt{color:var(--muted)}.over dd{margin:0;word-break:break-word}
+.over .prompt{white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:220px;overflow:auto}
+.refs{display:flex;flex-wrap:wrap;gap:8px}.refs img,.refs video{height:84px;border-radius:8px;border:1px solid var(--line);display:block}
+.where{border:1px solid var(--lime);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:13px}
+.login{max-width:380px;margin:18vh auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px}
+.login input{width:100%;margin:8px 0 14px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:12px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+@media(max-width:900px){.over .box{grid-template-columns:1fr;overflow:auto}.over .info{max-height:none}}
+@media(max-width:760px){.layout{flex-direction:column}aside{position:static;width:auto;height:auto}}
+html{background:#030304}body{min-height:100vh;background-repeat:no-repeat}
+</style></head>
+<body><div id="app"></div>
+<script>
+// The hub's address. Filled in when the hub is deployed.
+const HUB = "https://zdmjrthyhbijlzhwthbq.supabase.co/functions/v1/hub";
+const PER_USD = 60, WARN = 0.2;
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cr = (x) => { x = Number(x || 0); return Math.abs(x - Math.round(x)) < 0.05 ? Math.round(x).toLocaleString("en-US") : x.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
+const usd = (c) => `USD ${(Number(c || 0) / PER_USD).toFixed(2)}`;
+const money = (x) => `${cr(x)}<br><span class=muted>${usd(x)}</span>`;
+const date = (t, f) => new Date(t * 1000).toLocaleString("en-GB", f || { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const monthName = (m) => new Date(m + "-01T00:00:00Z").toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const week = (d) => { const f = (t) => new Date(t * 1000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }); return `${f(d.week_start)} – ${f(d.week_end - 60)}`; };
+const toast = (t) => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2200); };
+
+async function api(path, body) {
+  const r = await fetch(`${HUB}/api/${path}`, {
+    method: body ? "POST" : "GET",
+    headers: { authorization: `Bearer ${localStorage.hubPass || ""}`, "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { signOut(isEditor() ? "Please sign in again." : "Wrong password, try again."); throw new Error("auth"); }
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.status);
+  return d;
+}
+
+// Editors sign in with their name and PIN and see only their own work; the hub enforces this, not the page.
+const isEditor = () => localStorage.hubRole === "editor";
+function signOut(msg) { const admin = !isEditor() && msg; for (const k of ["hubPass", "hubRole", "hubName"]) delete localStorage[k]; login(msg, !!admin); }
+function login(msg = "", admin = false) {
+  $("#app").innerHTML = `<div class=login><h1>Credit Hub</h1><div class=sub>${admin ? "Admin sign-in" : "Sign in to see your credits and videos"}</div>
+    <form id=lf>${admin ? `<label for=pw>Password</label><input id=pw type=password autocomplete=current-password required autofocus>`
+      : `<label for=nm>Name</label><input id=nm autocomplete=username required autofocus><label for=pw>PIN</label><input id=pw type=password inputmode=numeric autocomplete=current-password required>`}
+    <button class=primary>Sign in</button> <button type=button id=sw>${admin ? "I'm an editor" : "Admin sign-in"}</button>
+    <div class=bad role=alert style="margin-top:12px">${esc(msg)}</div></form></div>`;
+  $("#sw").onclick = () => login("", !admin);
+  $("#lf").onsubmit = async (e) => { e.preventDefault();
+    if (admin) { delete localStorage.hubRole; localStorage.hubPass = $("#pw").value; return route(); }
+    const name = $("#nm").value;
+    try { const d = await api("login", { name, pin: $("#pw").value });
+      localStorage.hubRole = "editor"; localStorage.hubPass = d.pass; localStorage.hubName = d.name; location.hash = "#/"; route();
+    } catch (x) { login(x.message === "auth" ? "Please try again." : x.message); $("#nm").value = name; } };
+}
+
+let editorsCache = [];
+function state(x) {
+  const allow = Number(x.weekly_allowance || 0) + Number(x.topped || 0), left = allow - Number(x.used || 0);
+  return { allow, left, s: left <= 0 ? "out" : allow && left < allow * WARN ? "low" : "ok" };
+}
+const flag = (s) => s === "out" ? "<span class=flag-out>Out of credits</span>" : s === "low" ? "<span class=flag-low>Running low</span>" : "";
+
+function shell(active, body) {
+  if (isEditor()) {
+    $("#app").innerHTML = `<div class=layout><aside><div class=brand>Credit Hub</div>
+      <a class="item ${active === "gallery" ? "" : "on"}" href="#/"><span class=ic>◎</span>My credits</a>
+      <a class="item ${active === "gallery" ? "on" : ""}" href="#/gallery"><span class=ic>▦</span>My gallery</a>
+      <div class=foot>Signed in as ${esc(localStorage.hubName)}<br><a href="#" id=so class=muted>Sign out</a></div></aside><main>${body}</main></div>`;
+    $("#so").onclick = (e) => { e.preventDefault(); signOut(); };
+    return;
+  }
+  const items = editorsCache.map((x) => { const st = state(x);
+    return `<a class="item sub ${active === "ed" + x.id ? "on" : ""}" href="#/editor/${x.id}"><i class="dot ${st.s}"></i><span class=nm>${esc(x.name)}</span><span class=amt>${cr(st.left)}</span></a>`; }).join("")
+    || "<div class='item sub muted'>No editors yet</div>";
+  const open = active.startsWith("ed") || localStorage.edsOpen === "1";
+  $("#app").innerHTML = `<div class=layout><aside>
+      <div class=brand>Credit Hub</div>
+      <a class="item ${active === "overview" ? "on" : ""}" href="#/"><span class=ic>◎</span>Overview</a>
+      <details id=eds ${open ? "open" : ""}><summary class=item><span class=ic>☰</span>Editors<span class=count>${editorsCache.length}</span><span class=chev>›</span></summary>
+        <div class=list>${items}</div></details>
+      <a class="item ${active === "gallery" ? "on" : ""}" href="#/gallery"><span class=ic>▦</span>Gallery</a>
+      <a class="item ${active === "projects" ? "on" : ""}" href="#/projects"><span class=ic>▤</span>Projects</a>
+      <a class="item ${active === "accounts" ? "on" : ""}" href="#/accounts"><span class=ic>◇</span>Accounts</a>
+      <div class=foot>Credits left this week shown beside each editor · <i class="dot out"></i> out · <i class="dot low"></i> low<br>
+        <a href="#" id=so class=muted>Sign out</a></div>
+    </aside><main>${body}</main></div>`;
+  $("#eds").addEventListener("toggle", (e) => localStorage.edsOpen = e.target.open ? "1" : "0");
+  $("#so").onclick = (e) => { e.preventDefault(); signOut(); };
+}
+
+async function overview() {
+  const d = await api("overview"); editorsCache = d.editors;
+  const rows = d.editors.map((x) => { const st = state(x); const pct = st.allow ? Math.min(100, 100 * x.used / st.allow) : 100;
+    return `<tr class=click onclick="location.hash='#/editor/${x.id}'"><td><b>${esc(x.name)}</b>${x.active ? "" : " <span class=muted>(paused)</span>"} ${flag(st.s)}</td>
+      <td class=num>${money(st.allow)}</td><td class=num>${money(x.used)}</td>
+      <td class=num>${money(st.left)}<div class=bar><i style="width:${pct}%"></i></div></td><td class=num>${x.vids}</td><td class=num>${money(x.used_month)}</td><td class=muted>Open →</td></tr>`; }).join("");
+  const alloc = d.editors.filter((x) => x.active).reduce((s, x) => s + state(x).allow, 0), used = d.editors.reduce((s, x) => s + Number(x.used), 0);
+  shell("overview", `<h1>Overview</h1><div class=sub>${week(d)} · allowances reset every Monday, 12am Malaysia time · 9,000 credits = USD 150</div>
+    <div class=cards><div class=card>Credits left across accounts<b>${cr(d.credits_left)}</b>${usd(d.credits_left)}</div>
+      <div class=card>Given to editors this week<b>${cr(alloc)}</b>${usd(alloc)} incl. top-ups</div>
+      <div class=card>Used this week<b>${cr(used)}</b>${usd(used)}</div></div>
+    <h2>Editors this week</h2>
+    <table><tr><th>Editor</th><th>Allowance</th><th>Used</th><th>Left</th><th>Videos</th><th>Used in ${monthName(d.month)}</th><th></th></tr>${rows || "<tr><td colspan=7 class=muted>No editors yet.</td></tr>"}</table>
+    <p><form id=add><input name=name placeholder="Editor name" required> <input name=allowance placeholder="Credits / week" size=12 required> <button class=primary>Add editor</button></form></p>`);
+  $("#add").onsubmit = async (e) => { e.preventDefault(); const f = new FormData(e.target);
+    const r = await api("editors", { name: f.get("name"), allowance: Number(f.get("allowance")) }); location.hash = `#/editor/${r.id}`; };
+}
+
+async function editor(id, month) {
+  const me = isEditor();
+  const [o, d] = await Promise.all([me ? { editors: [] } : api("overview"), api((me ? "me" : `editor/${id}`) + (month ? "?month=" + month : ""))]);
+  editorsCache = o.editors;
+  const x = d.editor, weekly = Number(x.weekly_allowance || 0), allow = weekly + Number(d.topped), left = allow - Number(d.used);
+  const st = left <= 0 ? "out" : allow && left < allow * WARN ? "low" : "ok";
+  const pct = allow ? Math.min(100, 100 * d.used / allow) : 100;
+  const fin = d.videos.filter((v) => v.final_seconds);
+  const perMin = fin.length ? fin.reduce((s, v) => s + Number(v.spent), 0) / (fin.reduce((s, v) => s + Number(v.final_seconds), 0) / 60) : null;
+  const styles = {};
+  for (const v of d.videos) { const k = (v.style || "?").trim().toLowerCase(); const s = styles[k] ??= { n: 0, spent: 0, fs: 0, fsec: 0 };
+    s.n++; s.spent += Number(v.spent); if (v.final_seconds) { s.fs += Number(v.spent); s.fsec += Number(v.final_seconds); } }
+  const styleRows = Object.entries(styles).sort((a, b) => b[1].spent - a[1].spent).map(([k, s]) =>
+    `<tr><td>${esc(k)}</td><td class=num>${s.n}</td><td class=num>${money(s.spent)}</td><td class=num>${money(s.spent / s.n)}</td>
+     <td class=num>${s.fsec ? money(s.fs / (s.fsec / 60)) : "<span class=muted>—</span>"}</td></tr>`).join("");
+  const vidRows = d.videos.map((v) => `<tr class=click onclick="location.hash='#/video/${v.id}'">
+      <td><b>${esc(v.title)}</b>${link(v.link) ? ` · <a href="${link(v.link)}" target=_blank rel=noopener onclick="event.stopPropagation()" class=muted>link</a>` : ""}</td>
+      <td>${esc(v.project || "—")}</td><td>${esc(v.style)}</td><td>${v.status === "finished" ? "Finished" : "<span class=flag-low>In progress</span>"}</td>
+      <td class=num>${v.gens}</td><td class=num>${money(v.spent)}</td>
+      <td class=num>${v.final_seconds ? cr(v.final_seconds) + "s" : "<span class=muted>—</span>"}</td>
+      <td class=num>${v.final_seconds ? money(v.spent / (v.final_seconds / 60)) : "<span class=muted>—</span>"}</td></tr>`).join("");
+  const modelRows = d.models.map((r) => `<tr><td>${esc(r.model)}</td><td class=num>${r.n}</td><td class=num>${money(r.s)}</td><td class=num>${Number(r.secs) ? cr(r.secs) + "s" : "—"}</td></tr>`).join("");
+  const logRows = d.log.map((l) => `<tr><td>${date(l.at)}</td>
+      <td>${l.video ? `<a href="#/video/${l.video_id}">${esc(l.video)}</a>` : "<span class=muted>—</span>"}</td>
+      <td>${esc(l.model || l.tool)}</td><td class=num>${l.gen_seconds ? cr(l.gen_seconds) + "s" : "—"}</td>
+      <td class=num>${money(l.credits)}</td><td class=prompt>${esc((l.prompt || "").slice(0, 220))}${(l.prompt || "").length > 220 ? "…" : ""}</td></tr>`).join("");
+  const topNote = d.topups.map((t) => `+${cr(t.credits)} on ${date(t.at, { day: "2-digit", month: "short" })}`).join(", ");
+  const opts = d.months.map((m) => `<option value=${m} ${m === d.month ? "selected" : ""}>${monthName(m)}</option>`).join("");
+
+  shell("ed" + id, `<div class=head><div><h1>${esc(x.name)} ${flag(st)}</h1>
+      <div class=sub>${me ? "Credits reset every Monday, 12am Malaysia time. Need more? Ask Zoe for a top-up." : `${x.active ? "" : "Paused · "}On account: ${esc(x.acc || "not assigned yet")}`}</div></div>
+      ${me ? "" : `<a href="#/gallery/editor=${id}"><button>See everything ${esc(x.name)} made</button></a>`}</div>
+    <h2>This week <span class=muted>${week(d)}</span></h2>
+    <div class=cards>
+      <div class=card>Allowance<b>${cr(allow)}</b>${usd(allow)}${Number(d.topped) ? ` · incl. ${cr(d.topped)} top-up` : ""}</div>
+      <div class=card>Spent<b>${cr(d.used)}</b>${usd(d.used)}</div>
+      <div class=card>Left<b>${cr(left)}</b>${usd(left)}<div class=bar><i style="width:${pct}%"></i></div></div>
+    </div>
+    ${me ? (topNote ? `<p class=muted>Top-ups this week: ${topNote}</p>` : "") : `<div class=controls>
+      <form id=tu><input name=n placeholder="+ credits" size=8> <button class=primary>Top up this week</button></form>
+      <form id=al>Weekly allowance <input name=n value="${weekly}" size=7> <button>Save</button></form>
+      ${topNote ? `<span class=muted>Top-ups: ${topNote}</span>` : ""}
+    </div>`}
+    <div class=head style="margin:32px 0 12px"><h2 style="margin:0">Work and spending</h2><select id=mo>${opts}</select></div>
+    <div class=cards>
+      <div class=card>Spent in ${monthName(d.month)}<b>${cr(d.used_month)}</b>${usd(d.used_month)}</div>
+      <div class=card>Videos<b>${d.videos.length}</b>${fin.length} finished</div>
+      <div class=card>Per finished minute<b>${perMin ? cr(perMin) : "—"}</b>${perMin ? usd(perMin) : "no finished videos"}</div>
+    </div>
+    <h2>Videos</h2>
+    <table><tr><th>Video</th><th>Project</th><th>Style</th><th>Status</th><th>Generations</th><th>Credits spent</th><th>Final length</th><th>Per finished min</th></tr>
+      ${vidRows || "<tr><td colspan=8 class=muted>No videos this month.</td></tr>"}</table>
+    <div class=two>
+      <div><h2>By style</h2><table><tr><th>Style</th><th>Videos</th><th>Credits spent</th><th>Average per video</th><th>Per finished minute</th></tr>${styleRows || "<tr><td colspan=5 class=muted>No videos yet.</td></tr>"}</table></div>
+      <div><h2>By model</h2><table><tr><th>Model</th><th>Generations</th><th>Credits</th><th>Clip seconds</th></tr>${modelRows || "<tr><td colspan=4 class=muted>Nothing yet.</td></tr>"}</table></div>
+    </div>
+    <h2>Every generation</h2>
+    <table><tr><th>When</th><th>Video</th><th>Model</th><th>Clip</th><th>Credits</th><th>Prompt</th></tr>${logRows || "<tr><td colspan=6 class=muted>Nothing yet.</td></tr>"}</table>
+    ${me ? "" : `<h2>Connection</h2>
+    <div class=controls><code>${esc(d.link)}</code>
+      <button id=cp>Copy Claude link</button><button id=nl>New link</button>
+      <button id=pz>${x.active ? "Pause editor" : "Resume editor"}</button><button id=rm>Remove</button></div>
+    <h2>Shared Claude account</h2>
+    <p class=muted>If ${esc(x.name)} shares a Claude account with others, add the shared link to that account once (not the link above), and give ${esc(x.name)} this private PIN. Claude asks for it in every chat, and the credits go to whoever's PIN is used. The same name and PIN sign them in to this page to see their own work.</p>
+    <div class=controls>PIN <code style="font-size:18px;letter-spacing:3px">${esc(x.pin || "none")}</code>
+      <button id=cpin>Copy PIN</button><button id=npin>New PIN</button>
+      <button id=csh>Copy shared link</button></div>`}`);
+
+  const act = async (a, n) => { await api(`editors/${id}/${a}`, { allowance: n }); };
+  $("#mo").onchange = (e) => editor(id, e.target.value);
+  if (me) return;
+  $("#tu").onsubmit = async (e) => { e.preventDefault(); const n = Number(e.target.n.value); if (!n) return; await act("topup", n); toast(`Topped up ${cr(n)} credits`); editor(id); };
+  $("#al").onsubmit = async (e) => { e.preventDefault(); await act("allowance", Number(e.target.n.value)); toast("Allowance saved"); editor(id); };
+  $("#cp").onclick = () => { navigator.clipboard.writeText(d.link); toast("Link copied"); };
+  $("#nl").onclick = async () => { if (confirm("The old link stops working. Continue?")) { await act("newlink"); editor(id); } };
+  $("#cpin").onclick = () => { navigator.clipboard.writeText(x.pin || ""); toast("PIN copied"); };
+  $("#npin").onclick = async () => { if (confirm("The old PIN stops working. Continue?")) { await act("newpin"); editor(id); } };
+  $("#csh").onclick = () => { navigator.clipboard.writeText(d.shared_link); toast("Shared link copied"); };
+  $("#pz").onclick = async () => { await act(x.active ? "pause" : "resume"); editor(id); };
+  $("#rm").onclick = async () => { if (confirm(`Remove ${x.name}? Their spending history stays.`)) { await act("remove"); location.hash = "#/"; } };
+}
+
+async function video(id) {
+  const [o, d, made] = await Promise.all([isEditor() ? { editors: [] } : api("overview"), api(`video/${id}`), api(`gallery?video=${id}`)]);
+  editorsCache = o.editors;
+  const v = d.video, spent = d.gens.reduce((s, g) => s + Number(g.credits), 0), gsecs = d.gens.reduce((s, g) => s + Number(g.gen_seconds || 0), 0), fs = Number(v.final_seconds || 0);
+  const bym = {};
+  for (const g of d.gens) { const m = bym[g.model || g.tool] ??= [0, 0, 0]; m[0]++; m[1] += Number(g.credits); m[2] += Number(g.gen_seconds || 0); }
+  const modelRows = Object.entries(bym).sort((a, b) => b[1][1] - a[1][1]).map(([k, [n, s, sec]]) =>
+    `<tr><td>${esc(k)}</td><td class=num>${n}</td><td class=num>${money(s)}</td><td class=num>${sec ? cr(sec) + "s" : "—"}</td></tr>`).join("");
+  const genRows = d.gens.map((g) => `<tr><td>${date(g.at)}</td><td>${esc(g.model || "")}<br><span class=muted>${esc(g.tool)}</span></td>
+    <td class=num>${g.gen_seconds ? cr(g.gen_seconds) + "s" : "—"}</td><td class=num>${money(g.credits)}</td>
+    <td class=prompt>${esc((g.prompt || "").slice(0, 400))}</td></tr>`).join("");
+  shell("ed" + v.editor_id, `<p><a href="${isEditor() ? "#/" : `#/editor/${v.editor_id}`}" class=muted>← ${isEditor() ? "My" : esc(v.editor || "Editor") + "'s"} videos</a></p>
+    <h1>${esc(v.title)}</h1>
+    <div class=sub>${esc(v.project || "No project")} · ${esc(v.style)} · ${esc(v.editor)} · started ${date(v.created_at, { day: "2-digit", month: "short", year: "numeric" })} · ${v.status === "finished" ? "Finished" : "In progress"}${v.notes ? " · " + esc(v.notes) : ""}</div>
+    <div class=cards>
+      <div class=card>Credits spent<b>${cr(spent)}</b>${usd(spent)}</div>
+      <div class=card>Generations<b>${d.gens.length}</b>${gsecs ? cr(gsecs) + "s of clips generated" : ""}</div>
+      <div class=card>Final length<b>${fs ? cr(fs) + "s" : "—"}</b>${fs && gsecs ? (gsecs / fs).toFixed(1) + "× generated vs used" : ""}</div>
+      <div class=card>Per finished minute<b>${fs ? cr(spent / (fs / 60)) : "—"}</b>${fs ? usd(spent / (fs / 60)) : ""}</div></div>
+    <h2>Made in this video</h2>
+    <div class=muted>Higgsfield account: ${esc([...new Set(made.items.map((g) => g.account).filter(Boolean))].join(", ") || "—")}</div>
+    ${made.items.length ? `<div class=gal>${made.items.map(tile).join("")}</div>${made.more ? `<p class=muted>Showing the latest 48.</p>` : ""}` : "<p class=muted>Nothing yet.</p>"}
+    <h2>Details</h2>
+    <form id=vf class=controls>Style <input name=style value="${esc(v.style)}" size=18> Final length (s) <input name=fs value="${fs || ""}" size=6>
+      Link <input name=link value="${esc(v.link)}" size=40> <button>Save</button></form>
+    <h2>By model</h2><table><tr><th>Model</th><th>Generations</th><th>Credits</th><th>Clip seconds</th></tr>${modelRows || "<tr><td colspan=4 class=muted>—</td></tr>"}</table>
+    <h2>Every generation</h2><table><tr><th>When</th><th>Model</th><th>Clip</th><th>Credits</th><th>Prompt</th></tr>${genRows || "<tr><td colspan=5 class=muted>No generations yet.</td></tr>"}</table>`);
+  wireTiles(made.items);
+  $("#vf").onsubmit = async (e) => { e.preventDefault(); const f = e.target;
+    await api(`videos/${id}`, { style: f.style.value, final_seconds: f.fs.value, link: f.link.value }); toast("Saved"); video(id); };
+}
+
+const link = (u) => /^https?:\/\//i.test(u || "") ? esc(u) : "";
+function tile(g, i) {
+  const u = link(g.url), th = link(g.thumb) || u;
+  const media = !u ? `<div class=ph>${g.status === "failed" ? "Didn't generate" : g.status === "missing" ? "Preview not available" : "Still generating…"}</div>`
+    : g.kind === "video" ? `<video src="${u}#t=0.1" muted loop playsinline preload=metadata></video>`
+    : g.kind === "image" ? `<img src="${th}" loading=lazy alt="">` : `<div class=ph>♪ Audio</div>`;
+  return `<button class=tile data-i=${i}>${media}<span class=kind>${esc(g.kind || "…")}</span>
+    <div class=meta><b>${esc(g.video || "—")}</b><br><span class=muted>${esc(g.editor || "Removed editor")} · ${esc(g.project || "No project")}<br>${esc(g.model || "")} · ${cr(g.credits)} credits (${usd(g.credits)})</span><br>
+    <span class=acct>${esc(g.account_label || g.account || "Removed account")}</span></div></button>`;
+}
+function wireTiles(items) {
+  document.querySelectorAll(".tile").forEach((t) => { if (t.dataset.on) return; t.dataset.on = 1;
+    t.onclick = () => openItem(items[t.dataset.i]);
+    const v = t.querySelector("video"); if (v) { t.onmouseenter = () => v.play().catch(() => {}); t.onmouseleave = () => v.pause(); } });
+}
+function openItem(g) {
+  const u = link(g.url), p = g.params || {}, d = document.createElement("div"); d.className = "over";
+  const big = !u ? `<span class=muted>No preview yet</span>` : g.kind === "video" ? `<video src="${u}" controls autoplay loop playsinline></video>` : g.kind === "image" ? `<img src="${u}" alt="">` : `<audio src="${u}" controls></audio>`;
+  const refs = (Array.isArray(p.medias) ? p.medias : []).map((m) => m.data || m).filter((m) => link(m.url)).map((m) =>
+    `<a href="${link(m.url)}" target=_blank rel=noopener>${/video/.test(m.type || "") || /\.(mp4|mov|webm)$/i.test(m.url) ? `<video src="${link(m.url)}#t=0.1" muted preload=metadata></video>` : /audio/.test(m.type || "") ? "♪ audio" : `<img src="${link(m.url)}" alt="">`}</a>`).join("");
+  const set = [p.duration && p.duration + "s", p.aspect_ratio, p.resolution, p.width && p.height && `${p.width}×${p.height}`, p.quality, p.mode].filter((x) => x).join(" · ");
+  d.innerHTML = `<div class=box role=dialog aria-modal=true aria-label="Generation details"><div class=big>${big}</div><div class=info>
+    <div class=head><h1 style="font-size:20px">${esc(g.video || "—")}</h1><button data-x>Close</button></div>
+    <div class=where>Made in Higgsfield account <b style="color:var(--lime)">${esc(g.account || "—")}</b><br>
+      <span class=muted>Sign in to that account and look for ${date(g.at)}${g.file_name ? `, file <code>${esc(g.file_name)}</code>` : ""}.</span><br>
+      <button data-c="${esc(g.account || "")}" style="margin-top:8px">Copy email</button> <a href="https://higgsfield.ai" target=_blank rel=noopener><button>Open Higgsfield</button></a></div>
+    <dl><dt>Editor</dt><dd>${esc(g.editor || "—")}</dd><dt>Project</dt><dd>${esc(g.project || "—")}</dd><dt>Style</dt><dd>${esc(g.style || "—")}</dd>
+      <dt>Model</dt><dd>${esc(g.model || p.model || "—")}</dd><dt>Settings</dt><dd>${esc(set || "—")}</dd><dt>Cost</dt><dd>${cr(g.credits)} credits (${usd(g.credits)})</dd><dt>Made</dt><dd>${date(g.at)}</dd></dl>
+    ${refs ? `<h2>References used</h2><div class=refs>${refs}</div>` : ""}
+    <h2>Prompt</h2><div class=prompt>${esc(g.prompt || "—")}</div>
+    <p><button data-c="${esc(g.prompt || "")}">Copy prompt</button> ${u ? `<a href="${u}" target=_blank rel=noopener><button>Open file</button></a>` : ""} <a href="#/video/${g.video_id}"><button>All of this video</button></a></p></div></div>`;
+  const close = () => { d.remove(); document.removeEventListener("keydown", key); window.removeEventListener("hashchange", close); }, key = (e) => { if (e.key === "Escape") close(); };
+  d.onclick = (e) => { if (e.target === d || e.target.closest("[data-x]")) close(); const c = e.target.closest("[data-c]"); if (c) { navigator.clipboard.writeText(c.dataset.c); toast("Copied"); } };
+  document.addEventListener("keydown", key); window.addEventListener("hashchange", close); document.body.append(d); d.querySelector("[data-x]").focus();
+}
+
+async function gallery(query = "") {
+  const f = new URLSearchParams(query);
+  const me = isEditor(), [o, d] = await Promise.all([me ? { editors: [] } : api("overview"), api("gallery?" + f)]);
+  editorsCache = o.editors;
+  const items = d.items, sel = (k, all, list, name) => `<select data-f=${k} aria-label="${all}"><option value="">${all}</option>${list.map((x) => `<option value="${x.id}" ${f.get(k) === String(x.id) ? "selected" : ""}>${esc(name(x))}</option>`).join("")}</select>`;
+  shell("gallery", `<h1>${me ? "My gallery" : "Gallery"}</h1><div class=sub>${me ? "Everything you made through the hub." : "Everything made through the hub."} The lime tag is the Higgsfield account it was made in. Click any item for the prompt, settings and references.</div>
+    <div class=controls>${me ? "" : sel("editor", "All editors", d.editors, (x) => x.name)}${sel("project", "All projects", d.projects, (x) => x.name)}
+      ${sel("account", "All accounts", d.accounts, (x) => x.email || x.label)}${sel("kind", "All types", [{ id: "video", n: "Videos" }, { id: "image", n: "Images" }, { id: "audio", n: "Audio" }], (x) => x.n)}
+      <button id=rf>Refresh</button></div>
+    <div class=gal id=gal>${items.map(tile).join("")}</div>${items.length ? "" : "<p class=muted>Nothing here yet. New generations made through the hub appear automatically.</p>"}
+    <p><button id=more ${d.more ? "" : "hidden"}>Show more</button></p>`);
+  wireTiles(items);
+  document.querySelectorAll("select[data-f]").forEach((x) => x.onchange = () => { x.value ? f.set(x.dataset.f, x.value) : f.delete(x.dataset.f); location.hash = "#/gallery" + (String(f) ? "/" + f : ""); });
+  $("#rf").onclick = () => gallery(query);
+  $("#more").onclick = async () => { const n = new URLSearchParams(f); n.set("before", items[items.length - 1].id); const m = await api("gallery?" + n), at = items.length;
+    items.push(...m.items); $("#gal").insertAdjacentHTML("beforeend", m.items.map((g, i) => tile(g, at + i)).join("")); wireTiles(items); if (!m.more) $("#more").hidden = true; };
+}
+
+async function projects() {
+  const [o, d] = await Promise.all([api("overview"), api("projects")]);
+  editorsCache = o.editors;
+  const rows = d.projects.map((p) => `<tr><td><form data-id=${p.id} class=rn><input name=label value="${esc(p.name)}" size=26></form></td>
+      <td class=num>${p.videos}</td><td class=num>${money(p.used_month)}</td><td class=num>${money(p.used_all)}</td>
+      <td class=num>${Number(p.fsec) ? money(p.fspent / (p.fsec / 60)) : "<span class=muted>—</span>"}</td><td>${esc(p.eds || "—")}</td>
+      <td>${p.active ? "" : "<span class=muted>Archived</span> "}<button data-p="${p.active ? "archive" : "restore"}" data-id=${p.id}>${p.active ? "Archive" : "Bring back"}</button></td></tr>`).join("");
+  shell("projects", `<h1>Projects</h1><div class=sub>Editors pick from this list in Claude, or create a new one there. Archived projects disappear from their list but keep their spending.</div>
+    <table><tr><th>Project</th><th>Videos</th><th>Used in ${monthName(d.month)}</th><th>Used in total</th><th>Per finished minute</th><th>Editors</th><th></th></tr>${rows || "<tr><td colspan=7 class=muted>No projects yet.</td></tr>"}</table>
+    <form id=addp class=controls><input name=name placeholder="Project name" required size=26> <button class=primary>Add project</button></form>`);
+  const go = async (path, body, ok) => { try { await api(path, body); toast(ok); } catch (e) { toast(e.message); } projects(); };
+  $("#addp").onsubmit = (e) => { e.preventDefault(); go("projects", { name: e.target.name.value }, "Project added"); };
+  document.querySelectorAll("form.rn").forEach((f) => f.onsubmit = (e) => { e.preventDefault(); go(`projects/${f.dataset.id}/rename`, { name: f.label.value }, "Renamed"); });
+  document.querySelectorAll("button[data-p]").forEach((b) => b.onclick = () => go(`projects/${b.dataset.id}/${b.dataset.p}`, {}, "Saved"));
+}
+
+async function accounts() {
+  const [o, d] = await Promise.all([api("overview"), api("accounts")]);
+  editorsCache = o.editors;
+  const rows = d.accounts.map((a) => `<tr><td><form data-id=${a.id} class=rn><input name=label value="${esc(a.label)}" size=14></form></td>
+      <td>${esc(a.email)}</td><td class=num>${money(a.balance)}</td><td class=num>${money(a.used)}</td><td>${esc(a.eds || "—")}</td>
+      <td>${a.last_error ? `<span class=bad>${esc(a.last_error)}</span>` : a.active ? "Active" : "<span class=muted>Paused</span>"}</td>
+      <td>${a.last_error ? "<button class=reconnect>Sign in again</button> " : ""}<button data-a="${a.active ? "pause" : "resume"}" data-id=${a.id}>${a.active ? "Pause" : "Resume"}</button>
+        <button data-a=remove data-id=${a.id}>Remove</button></td></tr>`).join("");
+  shell("accounts", `<h1>Higgsfield accounts</h1><div class=sub>Editors are spread across these automatically. Used = spent through the hub this month.</div>
+    <table><tr><th>Name</th><th>Email</th><th>Credits left</th><th>Used this month</th><th>Editors on it</th><th>Status</th><th></th></tr>${rows || "<tr><td colspan=7 class=muted>No accounts yet. Click Add account.</td></tr>"}</table>
+    <p class=controls><button class=primary id=addacc>Add account</button><button id=rb>Refresh balances</button>
+      <span class=muted>Add account opens Higgsfield's sign-in in a new tab. Sign out of higgsfield.ai first if it signs you into the wrong account.</span></p>`);
+  const connect = async () => { const w = window.open("about:blank"); const r = await api("connect"); w.location = r.url; toast("Finish the sign-in in the new tab, then refresh this page."); };
+  $("#addacc").onclick = connect;
+  document.querySelectorAll(".reconnect").forEach((b) => b.onclick = connect);
+  $("#rb").onclick = async () => { toast("Refreshing…"); await api("balances", {}); accounts(); };
+  document.querySelectorAll("button[data-a]").forEach((b) => b.onclick = async () => {
+    if (b.dataset.a === "remove" && !confirm("Remove this account from the hub?")) return;
+    await api(`accounts/${b.dataset.id}/${b.dataset.a}`, {}); accounts(); });
+  document.querySelectorAll("form.rn").forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); await api(`accounts/${f.dataset.id}/rename`, { label: f.label.value }); toast("Renamed"); });
+}
+
+async function route() {
+  if (!localStorage.hubPass) return login();
+  const [, page, id] = (location.hash || "#/").split("/");
+  try {
+    if (isEditor()) return await (page === "video" ? video(id) : page === "gallery" ? gallery(id) : editor());
+    if (page === "editor") await editor(id);
+    else if (page === "video") await video(id);
+    else if (page === "gallery") await gallery(id);
+    else if (page === "projects") await projects();
+    else if (page === "accounts") await accounts();
+    else await overview();
+  } catch (e) { if (e.message !== "auth") toast("Couldn't reach the hub: " + e.message); }
+}
+window.addEventListener("hashchange", route);
+route();
+</script></body></html>
