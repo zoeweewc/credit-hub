@@ -75,6 +75,9 @@ code{font-size:12px;background:var(--bg);border:1px solid var(--line);color:var(
 .over .prompt{white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:220px;overflow:auto}
 .refs{display:flex;flex-wrap:wrap;gap:8px}.refs img,.refs video{height:84px;border-radius:8px;border:1px solid var(--line);display:block}
 .where{border:1px solid var(--lime);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:13px}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-top:22px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;padding:10px 2px;font-size:15px;color:var(--muted)}
+.tabs button:hover{color:var(--text)}.tabs button.on{color:var(--text);border-bottom-color:var(--lime);font-weight:600}
 .login{max-width:380px;margin:18vh auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px}
 .login input{width:100%;margin:8px 0 14px}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:12px}
@@ -348,13 +351,15 @@ async function gallery(query = "") {
   editorsCache = o.editors;
   const items = d.items, sel = (k, all, list, name) => `<select data-f=${k} aria-label="${all}"><option value="">${all}</option>${list.map((x) => `<option value="${x.id}" ${f.get(k) === String(x.id) ? "selected" : ""}>${esc(name(x))}</option>`).join("")}</select>`;
   shell("gallery", `<h1>${me ? "My gallery" : "Gallery"}</h1><div class=sub>${me ? "Everything you made through the hub." : "Everything made through the hub."} The lime tag is the Higgsfield account it was made in. Click any item for the prompt, settings and references.</div>
+    <div class=tabs role=tablist aria-label="Type">${[["", "All"], ["image", "Image"], ["video", "Video"]].map(([k, n]) => `<button role=tab data-k="${k}" aria-selected=${(f.get("kind") || "") === k} class="${(f.get("kind") || "") === k ? "on" : ""}">${n}</button>`).join("")}</div>
     <div class=controls>${me ? "" : sel("editor", "All editors", d.editors, (x) => x.name)}${sel("project", "All projects", d.projects, (x) => x.name)}
-      ${sel("account", "All accounts", d.accounts, (x) => x.email || x.label)}${sel("kind", "All types", [{ id: "video", n: "Videos" }, { id: "image", n: "Images" }, { id: "audio", n: "Audio" }], (x) => x.n)}
+      ${sel("account", "All accounts", d.accounts, (x) => x.email || x.label)}
       <button id=rf>Refresh</button></div>
-    <div class=gal id=gal>${items.map(tile).join("")}</div>${items.length ? "" : "<p class=muted>Nothing here yet. New generations made through the hub appear automatically.</p>"}
+    <div class=gal id=gal>${items.map(tile).join("")}</div>${items.length ? "" : `<p class=muted>${f.get("kind") ? `No ${f.get("kind")}s here yet.` : "Nothing here yet."} New generations made through the hub appear automatically.</p>`}
     <p><button id=more ${d.more ? "" : "hidden"}>Show more</button></p>`);
   wireTiles(items);
   document.querySelectorAll("select[data-f]").forEach((x) => x.onchange = () => { x.value ? f.set(x.dataset.f, x.value) : f.delete(x.dataset.f); location.hash = "#/gallery" + (String(f) ? "/" + f : ""); });
+  document.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => { b.dataset.k ? f.set("kind", b.dataset.k) : f.delete("kind"); location.hash = "#/gallery" + (String(f) ? "/" + f : ""); });
   $("#rf").onclick = () => gallery(query);
   $("#more").onclick = async () => { const n = new URLSearchParams(f); n.set("before", items[items.length - 1].id); const m = await api("gallery?" + n), at = items.length;
     items.push(...m.items); $("#gal").insertAdjacentHTML("beforeend", m.items.map((g, i) => tile(g, at + i)).join("")); wireTiles(items); if (!m.more) $("#more").hidden = true; };
