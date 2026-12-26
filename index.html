@@ -117,9 +117,8 @@ function login(msg = "", admin = false) {
   $("#app").innerHTML = `<div class=login><h1>Credit Hub</h1><div class=sub>${admin ? "Backup admin sign-in" : "Sign in with your name and PIN"}</div>
     <form id=lf>${admin ? `<label for=pw>Password</label><input id=pw type=password autocomplete=current-password required autofocus>`
       : `<label for=nm>Name</label><input id=nm autocomplete=username required autofocus><label for=pw>PIN</label><input id=pw type=password inputmode=numeric autocomplete=current-password required>`}
-    <button class=primary>Sign in</button> <button type=button id=sw>${admin ? "Use name and PIN" : "Admin password"}</button>
+    <button class=primary>Sign in</button>
     <div class=bad role=alert style="margin-top:12px">${esc(msg)}</div></form></div>`;
-  $("#sw").onclick = () => login("", !admin);
   $("#lf").onsubmit = async (e) => { e.preventDefault();
     if (admin) { delete localStorage.hubRole; localStorage.hubPass = $("#pw").value; return route(); }
     const name = $("#nm").value;
@@ -167,7 +166,7 @@ function shell(active, body) {
 async function overview() {
   const d = await api("overview"); editorsCache = d.editors;
   const rows = d.editors.map((x) => { const st = state(x); const pct = st.allow ? Math.min(100, 100 * x.used / st.allow) : 100;
-    return `<tr class=click onclick="location.hash='#/editor/${x.id}'"><td><b>${esc(x.name)}</b>${x.active ? "" : " <span class=muted>(paused)</span>"} ${flag(st.s)}${Number(x.self_topup_max) > 0 ? `<br><span class=muted>Added own credits: ${cr(x.self_topped)} of ${cr(x.self_topup_max)}</span>` : ""}</td>
+    return `<tr class=click onclick="location.hash='#/editor/${x.id}'"><td><b>${esc(x.name)}</b>${x.active ? "" : " <span class=muted>(paused)</span>"} ${flag(st.s)}${x.self_topup ? `<br><span class=muted>Can add own credits${Number(x.self_topped) ? ` · added ${cr(x.self_topped)} this week` : ""}</span>` : ""}</td>
       <td class=num>${money(st.allow)}</td><td class=num>${money(x.used)}</td>
       <td class=num>${money(st.left)}<div class=bar><i style="width:${pct}%"></i></div></td><td class=num>${x.vids}</td><td class=num>${money(x.used_month)}</td><td class=muted>Open →</td></tr>`; }).join("");
   const alloc = d.editors.filter((x) => x.active).reduce((s, x) => s + state(x).allow, 0), used = d.editors.reduce((s, x) => s + Number(x.used), 0);
@@ -209,12 +208,11 @@ async function editor(id, month) {
       <td>${esc(l.model || l.tool)}</td><td class=num>${l.gen_seconds ? cr(l.gen_seconds) + "s" : "—"}</td>
       <td class=num>${money(l.credits)}</td><td class=prompt>${esc((l.prompt || "").slice(0, 220))}${(l.prompt || "").length > 220 ? "…" : ""}</td></tr>`).join("");
   const topNote = d.topups.map((t) => `+${cr(t.credits)} on ${date(t.at, { day: "2-digit", month: "short" })}${t.by_self ? ` ${me ? "by you" : `by ${esc(x.name)}`} for ${esc([t.project, t.video].filter(Boolean).join(" / ") || "a removed video")}` : me ? " by Zoe" : ""}`).join("; ");
-  const selfMax = Number(x.self_topup_max || 0), room = Math.max(0, Math.floor(selfMax - Number(d.self_topped || 0)));
   const openVids = d.videos.filter((v) => v.status === "open" && v.project);
   const opts = d.months.map((m) => `<option value=${m} ${m === d.month ? "selected" : ""}>${monthName(m)}</option>`).join("");
 
   shell("ed" + id, `<div class=head><div><h1>${esc(x.name)} ${flag(st)}</h1>
-      <div class=sub>${me ? "Credits reset every Monday, 12am Malaysia time." + (selfMax > 0 ? "" : " Need more? Ask Zoe for a top-up.") : `${x.active ? "" : "Paused · "}On account: ${esc(x.acc || "not assigned yet")}`}</div></div>
+      <div class=sub>${me ? "Credits reset every Monday, 12am Malaysia time." + (x.self_topup ? "" : " Need more? Ask Zoe for a top-up.") : `${x.active ? "" : "Paused · "}On account: ${esc(x.acc || "not assigned yet")}`}</div></div>
       ${me ? "" : `<a href="#/gallery/editor=${id}"><button>See everything ${esc(x.name)} made</button></a>`}</div>
     <h2>This week <span class=muted>${week(d)}</span></h2>
     <div class=cards>
@@ -222,21 +220,17 @@ async function editor(id, month) {
       <div class=card>Spent<b>${cr(d.used)}</b>${usd(d.used)}</div>
       <div class=card>Left<b>${cr(left)}</b>${usd(left)}<div class=bar><i style="width:${pct}%"></i></div></div>
     </div>
-    ${me ? `${selfMax <= 0 ? "" : `<h2>Add credits</h2>${room < 1 ? "<p class=muted>You've added all you can this week. Ask Zoe if you need more.</p>"
-        : openVids.length ? `<form id=st class=controls><label>For <select name=v required><option value="">Choose project / video</option>${openVids.map((v) => `<option value=${v.id}>${esc(v.project)} / ${esc(v.title)}</option>`).join("")}</select></label>
-          <label>Credits <input name=n type=number min=1 max=${room} step=1 required style="width:100px"></label> <button class=primary>Add credits</button>
-          <span class=muted>You can add ${cr(room)} more this week (${usd(room)}). They run out on Monday.</span></form>`
+    ${me ? `${!x.self_topup ? "" : `<h2>Add credits</h2>${openVids.length ? `<form id=st class=controls><label>For <select name=v required><option value="">Choose project / video</option>${openVids.map((v) => `<option value=${v.id}>${esc(v.project)} / ${esc(v.title)}</option>`).join("")}</select></label>
+          <label>Credits <input name=n type=number min=1 step=1 required style="width:100px"></label> <button class=primary>Add credits</button>
+          <span class=muted>Add as many as you need. Unused credits run out on Monday.</span></form>`
         : "<p class=muted>Start your video in Claude first, with its project and name. Then you can add credits for it here.</p>"}`}
       ${topNote ? `<p class=muted>Top-ups this week: ${topNote}</p>` : ""}` : `<div class=controls>
       <form id=tu><input name=n placeholder="+ credits" size=8> <button class=primary>Top up this week</button></form>
       <form id=al>Weekly allowance <input name=n value="${weekly}" size=7> <button>Save</button></form>
       ${topNote ? `<span class=muted>Top-ups: ${topNote}</span>` : ""}
     </div>
-    <h2>Adding their own credits</h2>
-    <form id=sm class=controls><b style="color:${selfMax > 0 ? "var(--lime)" : "var(--muted)"}">${selfMax > 0 ? "On" : "Off"}</b>
-      <label>${esc(x.name)} can add up to <input name=n type=number min=1 step=1 value="${selfMax || 1000}" style="width:100px" required> credits a week</label>
-      <button class=primary>${selfMax > 0 ? "Save" : "Turn on"}</button>${selfMax > 0 ? " <button type=button id=smoff>Turn off</button>" : ""}
-      <span class=muted>On top of the weekly allowance. They must choose a project and video each time.${selfMax > 0 ? ` Added this week: ${cr(d.self_topped)} (${usd(d.self_topped)}).` : ""}</span></form>`}
+    <div class=controls><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type=checkbox id=sm ${x.self_topup ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--lime)"> <b>${esc(x.name)} can add their own credits</b></label>
+      <span class=muted>No limit. They choose a project and video each time.${Number(d.self_topped) ? ` Added this week: ${cr(d.self_topped)} (${usd(d.self_topped)}).` : ""}</span></div>`}
     <div class=head style="margin:32px 0 12px"><h2 style="margin:0">Work and spending</h2><select id=mo>${opts}</select></div>
     <div class=cards>
       <div class=card>Spent in ${monthName(d.month)}<b>${cr(d.used_month)}</b>${usd(d.used_month)}</div>
@@ -268,8 +262,7 @@ async function editor(id, month) {
     try { await api("topup", { video_id: Number(f.v.value), credits: Number(f.n.value) }); toast(`Added ${cr(f.n.value)} credits`); editor(id, month); }
     catch (x) { b.disabled = false; if (x.message !== "auth") toast(x.message); } };
   if (me) return;
-  $("#sm").onsubmit = async (e) => { e.preventDefault(); await act("selfmax", Number(e.target.n.value)); toast("Saved"); editor(id); };
-  if ($("#smoff")) $("#smoff").onclick = async () => { await act("selfmax", 0); toast("Turned off"); editor(id); };
+  $("#sm").onchange = async (e) => { const on = e.target.checked; try { await api(`editors/${id}/selftopup`, { on }); toast(on ? `${x.name} can now add credits` : `Turned off for ${x.name}`); } catch (err) { e.target.checked = !on; if (err.message !== "auth") toast(err.message); } };
   $("#tu").onsubmit = async (e) => { e.preventDefault(); const n = Number(e.target.n.value); if (!n) return; await act("topup", n); toast(`Topped up ${cr(n)} credits`); editor(id); };
   $("#al").onsubmit = async (e) => { e.preventDefault(); await act("allowance", Number(e.target.n.value)); toast("Allowance saved"); editor(id); };
   $("#cp").onclick = () => { navigator.clipboard.writeText(d.link); toast("Link copied"); };
@@ -432,7 +425,7 @@ setInterval(() => { if (Date.now() - looked >= (running ? 19000 : document.hidde
 setTimeout(() => { looked = Date.now(); watch(); }, 1500);
 
 async function route() {
-  if (!localStorage.hubPass) return login();
+  if (!localStorage.hubPass) return login("", location.hash === "#/backup"); // backup admin password, kept off the page
   const [, page, id] = (location.hash || "#/").split("/");
   try {
     if (isEditor()) return await (page === "video" ? video(id) : page === "gallery" ? gallery(id) : editor());
