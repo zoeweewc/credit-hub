@@ -207,7 +207,7 @@ async function editor(id, month) {
       <td>${l.video ? `<a href="#/video/${l.video_id}">${esc(l.video)}</a>` : "<span class=muted>—</span>"}</td>
       <td>${esc(l.model || l.tool)}</td><td class=num>${l.gen_seconds ? cr(l.gen_seconds) + "s" : "—"}</td>
       <td class=num>${money(l.credits)}</td><td class=prompt>${esc((l.prompt || "").slice(0, 220))}${(l.prompt || "").length > 220 ? "…" : ""}</td></tr>`).join("");
-  const topNote = d.topups.map((t) => `+${cr(t.credits)} on ${date(t.at, { day: "2-digit", month: "short" })}${t.by_self ? ` ${me ? "by you" : `by ${esc(x.name)}`} for ${esc([t.project, t.video].filter(Boolean).join(" / ") || "a removed video")}` : me ? " by Zoe" : ""}`).join("; ");
+  const topNote = d.topups.map((t) => `${Number(t.credits) > 0 ? "+" : ""}${cr(t.credits)} on ${date(t.at, { day: "2-digit", month: "short" })}${t.by_self ? ` ${me ? "by you" : `by ${esc(x.name)}`} for ${esc([t.project, t.video].filter(Boolean).join(" / ") || "a removed video")}` : me ? " by Zoe" : ""}`).join("; ");
   const openVids = d.videos.filter((v) => v.status === "open" && v.project);
   const opts = d.months.map((m) => `<option value=${m} ${m === d.month ? "selected" : ""}>${monthName(m)}</option>`).join("");
 
