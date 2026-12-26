@@ -104,7 +104,7 @@ async function api(path, body) {
     method: body ? "POST" : "GET",
     headers: { authorization: `Bearer ${localStorage.hubPass || ""}`, "content-type": "application/json" },
     body: body ? JSON.stringify(body) : undefined });
-  if (r.status === 401) { signOut(isEditor() ? "Please sign in again." : "Wrong password, try again."); throw new Error("auth"); }
+  if (r.status === 401) { signOut(isEditor() || /^e\./.test(localStorage.hubPass || "") ? "Please sign in again." : "Wrong password, try again."); throw new Error("auth"); }
   const d = await r.json();
   if (!r.ok) throw new Error(d.error || r.status);
   return d;
@@ -112,19 +112,19 @@ async function api(path, body) {
 
 // Editors sign in with their name and PIN and see only their own work; the hub enforces this, not the page.
 const isEditor = () => localStorage.hubRole === "editor";
-function signOut(msg) { const admin = !isEditor() && msg; for (const k of ["hubPass", "hubRole", "hubName"]) delete localStorage[k]; login(msg, !!admin); }
+function signOut(msg) { const admin = !isEditor() && msg && !/^e\./.test(localStorage.hubPass || ""); for (const k of ["hubPass", "hubRole", "hubName"]) delete localStorage[k]; login(msg, !!admin); }
 function login(msg = "", admin = false) {
-  $("#app").innerHTML = `<div class=login><h1>Credit Hub</h1><div class=sub>${admin ? "Admin sign-in" : "Sign in to see your credits and videos"}</div>
+  $("#app").innerHTML = `<div class=login><h1>Credit Hub</h1><div class=sub>${admin ? "Backup admin sign-in" : "Sign in with your name and PIN"}</div>
     <form id=lf>${admin ? `<label for=pw>Password</label><input id=pw type=password autocomplete=current-password required autofocus>`
       : `<label for=nm>Name</label><input id=nm autocomplete=username required autofocus><label for=pw>PIN</label><input id=pw type=password inputmode=numeric autocomplete=current-password required>`}
-    <button class=primary>Sign in</button> <button type=button id=sw>${admin ? "I'm an editor" : "Admin sign-in"}</button>
+    <button class=primary>Sign in</button> <button type=button id=sw>${admin ? "Use name and PIN" : "Admin password"}</button>
     <div class=bad role=alert style="margin-top:12px">${esc(msg)}</div></form></div>`;
   $("#sw").onclick = () => login("", !admin);
   $("#lf").onsubmit = async (e) => { e.preventDefault();
     if (admin) { delete localStorage.hubRole; localStorage.hubPass = $("#pw").value; return route(); }
     const name = $("#nm").value;
     try { const d = await api("login", { name, pin: $("#pw").value });
-      localStorage.hubRole = "editor"; localStorage.hubPass = d.pass; localStorage.hubName = d.name; location.hash = "#/"; route();
+      if (d.admin) delete localStorage.hubRole; else localStorage.hubRole = "editor"; localStorage.hubPass = d.pass; localStorage.hubName = d.name; location.hash = "#/"; route();
     } catch (x) { login(x.message === "auth" ? "Please try again." : x.message); $("#nm").value = name; } };
 }
 
