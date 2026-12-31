@@ -391,12 +391,14 @@ function expiry(a) {
 async function accounts() {
   const [o, d] = await Promise.all([api("overview"), api("accounts")]);
   editorsCache = o.editors;
+  const left = (x) => x.expires ? Number(x.expires_in) : Infinity; // soonest to expire first, no date last
+  d.accounts.sort((x, y) => left(x) === left(y) ? x.id - y.id : left(x) - left(y));
   const rows = d.accounts.map((a) => `<tr><td><form data-id=${a.id} class=rn><input name=label value="${esc(a.label)}" size=14></form></td>
       <td>${esc(a.email)}</td><td>${expiry(a)}</td><td class=num>${money(a.balance)}</td><td class=num>${money(a.used)}</td><td>${esc(a.eds || "—")}</td>
       <td>${a.last_error ? `<span class=bad>${esc(a.last_error)}</span>` : a.active ? "Active" : "<span class=muted>Paused</span>"}</td>
       <td>${a.last_error ? "<button class=reconnect>Sign in again</button> " : ""}<button data-a="${a.active ? "pause" : "resume"}" data-id=${a.id}>${a.active ? "Pause" : "Resume"}</button>
         <button data-a=remove data-id=${a.id}>Remove</button></td></tr>`).join("");
-  shell("accounts", `<h1>Higgsfield accounts</h1><div class=sub>Editors are spread across these automatically. Used = spent through the hub this month.</div>
+  shell("accounts", `<h1>Higgsfield accounts</h1><div class=sub>Editors are spread across these automatically. Used = spent through the hub this month. Soonest to expire is on top.</div>
     <table><tr><th>Name</th><th>Email</th><th>Expires</th><th>Credits left</th><th>Used this month</th><th>Editors on it</th><th>Status</th><th></th></tr>${rows || "<tr><td colspan=8 class=muted>No accounts yet. Click Add account.</td></tr>"}</table>
     <p class=controls><button class=primary id=addacc>Add account</button><button id=rb>Refresh balances</button>
       <span class=muted>Add account opens Higgsfield's sign-in in a new tab. Sign out of higgsfield.ai first if it signs you into the wrong account.</span></p>`);
